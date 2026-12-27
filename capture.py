@@ -30,7 +30,12 @@ def ws_recv(s):
         elif ln == 127: ln = struct.unpack('>Q', recvn(8))[0]
         payload += recvn(ln)
         if fin: return payload.decode('utf-8', 'replace')
-tabs = json.load(urllib.request.urlopen('http://127.0.0.1:9222/json'))
+tabs = None
+for _p in ('/json/list', '/json'):
+    try:
+        tabs = json.load(urllib.request.urlopen('http://127.0.0.1:9222' + _p)); break
+    except Exception as e:
+        print(_p, e)
 targets = [t for t in tabs if t.get('type') == 'page' and ('agentseller.temu.com' in t.get('url','') or 'www.temu.com' in t.get('url',''))]
 print('targets:', [(t['title'], t['url']) for t in targets])
 results = []
